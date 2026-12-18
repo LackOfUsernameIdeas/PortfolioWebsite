@@ -23,6 +23,51 @@ export interface Project {
 
 export const projects: Project[] = [
   {
+    id: "local-rag-assistant",
+    title: "RAG Assistant",
+    shortDescription: {
+      en: "Offline assistant that answers questions only from your own documents, using local models through Ollama and a ChromaDB vector database, and refuses to answer when the documents don't contain the answer",
+      bg: "Офлайн асистент, който отговаря на въпроси само въз основа на вашите собствени документи, използвайки локални модели чрез Ollama и векторна база данни ChromaDB, като отказва да отговори, когато документите не съдържат отговора"
+    },
+    fullDescription: {
+      en: `A **local question-answering assistant** built as a **learning exercise** to understand how **RAG (retrieval-augmented generation)** works from start to finish: splitting documents into chunks, turning them into **embeddings**, searching them by meaning, and having a language model answer **only from what was found**. Everything runs **offline** through **Ollama** - \`qwen2.5:7b\` for the answers, \`nomic-embed-text\` for the embeddings - with **ChromaDB** as the vector database.
+
+**Core features:**
+- **Generic ingestion:** \`ingest.py\` reads every supported file in \`docs/\` - plain text, Markdown, code, \`.pdf\` with a text layer, and \`.docx\` - and splits it into chunks of about 1000 characters, starting a new chunk at every heading (Markdown \`#\` or a Word heading style), so each chunk stays on one topic
+- **Answers with sources:** \`ask.py\` turns the question into an embedding, retrieves the **8 closest chunks** and passes them to the model with the instruction to answer only from them
+- **Refusing instead of inventing:** vector search always returns something, even for completely unrelated questions. If even the best chunk is farther away in meaning than \`MAX_DIST = 0.35\` (cosine distance), the assistant replies \`I don't know based on the provided documents.\` without calling the model. The threshold was chosen from measured distances: relevant questions were at about 0.10–0.27, off-topic ones at 0.41–0.51
+- **Evaluation script:** \`eval.py\` runs a fixed list of questions and reports, for each one, the distance of the best chunk, the rank of the chunk that holds the correct answer, whether the answer is correct, and the speed in tokens/s. The \`--retrieval-only\` mode skips the language model generation (for faster results) and only tests the search and embedding quality
+
+**Development notes:**
+- On the **Ollama documentation** (15 questions), the assistant answered **10/10** answerable questions correctly and refused **5/5** questions the documents don't cover - 3 through the distance threshold and 2 by the model itself
+- **English only:** in the first test in Bulgarian, the model switched to Chinese in the middle of an answer and invented a biography of a person who does not exist, while in English it answered all 10 test questions correctly and refused to invent the person, so the documents, questions and prompts are all in English
+- **A search setting that silently hid the right answer:** while testing the \`.docx\` support, the question \`What is the name of the guest Wi-Fi network?\` was refused, even though the chunk with the answer was the closest one in the whole database. The cause was ChromaDB's search index (**HNSW**): to stay fast, it does not compare the question with every chunk, but walks through a graph of neighbouring chunks and checks only a limited number of candidates (\`ef_search\`, 100 by default). With the default value, the program sometimes missed the right chunk completely - and the results changed randomly between runs. Raising \`ef_search\` to 200 fixed it`,
+      bg: `**Локален асистент за въпроси и отговори**, изграден като **упражнение с цел разбиране** на това как работи **RAG (retrieval-augmented generation)** от началото до края: разделяне на документите на части (chunks), превръщането им в **embeddings**, търсене по смисъл и генериране на отговор от езиков модел **само въз основа на намереното**. Всичко работи **офлайн** чрез **Ollama** - \`qwen2.5:7b\` за отговорите, \`nomic-embed-text\` за embeddings - с **ChromaDB** като векторна база данни.
+
+**Основни функции:**
+- **Универсално зареждане на документи:** \`ingest.py\` чете всеки поддържан файл в \`docs/\` - обикновен текст, Markdown, код, \`.pdf\` с текстов слой и \`.docx\` - и го разделя на chunks от около 1000 символа, като започва нов chunk при всяко заглавие (Markdown \`#\` или стил за заглавие в Word), така че всеки chunk да остане в рамките на една тема
+- **Отговори с източници:** \`ask.py\` превръща въпроса в embedding, намира **8-те най-близки chunks** и ги подава на модела с инструкция да отговаря само въз основа на тях
+- **Отказ вместо измисляне:** векторното търсене винаги връща някакъв резултат, дори при напълно несвързани въпроси. Ако дори най-близкият chunk е по-далеч по смисъл от \`MAX_DIST = 0.35\` (косинусово разстояние), асистентът отговаря с \`I don't know based on the provided documents.\`, без да извиква модела. Прагът е избран въз основа на измерени разстояния: релевантните въпроси бяха на около 0.10–0.27, а несвързаните - на 0.41–0.51
+- **Скрипт за оценка:** \`eval.py\` изпълнява фиксиран списък с въпроси и за всеки от тях отчита разстоянието на най-близкия chunk, позицията на chunk-а с верния отговор, дали отговорът е верен и скоростта в токени/s. Режимът \`--retrieval-only\` пропуска генерирането на отговор от езиковия модел (за по-бързи резултати) и тества само качеството на търсенето и на embeddings
+
+**Бележки от разработката:**
+- Върху **документацията на Ollama** (15 въпроса) асистентът отговори правилно на **10/10** въпроса с отговор в документите и отказа на **5/5** въпроса, които документите не покриват - 3 чрез прага на разстоянието и 2 от самия модел
+- **Само на английски:** при първия тест на български моделът премина на китайски по средата на отговора и измисли биография на несъществуващ човек, докато на английски отговори правилно на всичките 10 тестови въпроса и отказа да измисля информация за човека, затова документите, въпросите и инструкциите са на английски
+- **Настройка на търсенето, която незабелязано скриваше верния отговор:** при тестването на поддръжката на \`.docx\` въпросът \`What is the name of the guest Wi-Fi network?\` получи отказ, въпреки че chunk-ът с отговора беше най-близкият в цялата база данни. Причината беше индексът за търсене на ChromaDB (**HNSW**): за да бъде бърз, той не сравнява въпроса с всеки chunk, а се придвижва по граф от съседни chunks и проверява само ограничен брой кандидати (\`ef_search\`, по подразбиране 100). При стойността по подразбиране програмата понякога изцяло пропускаше верния chunk - а резултатите се променяха произволно между отделните изпълнения. Увеличаването на \`ef_search\` на 200 реши проблема`
+    },
+    technologies: [
+      "Python",
+      "Ollama",
+      "qwen2.5:7b",
+      "nomic-embed-text",
+      "ChromaDB",
+      "pypdf",
+      "python-docx"
+    ],
+    githubUrl: "https://github.com/LackOfUsernameIdeas/local-rag-assistant",
+    year: "2026"
+  },
+  {
     id: "taskboard",
     title: "Taskboard",
     shortDescription: {

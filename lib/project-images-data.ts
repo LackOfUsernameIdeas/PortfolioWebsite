@@ -1,6 +1,7 @@
 import type { Localized } from "./i18n/language-context";
 
 export const PROJECT_CARD_IMAGES: Record<string, string> = {
+  "local-rag-assistant": "/local-rag-assistant/local-rag-assistant.png",
   taskboard: "/taskboard/taskboard.png",
   mobilis: "/mobilis/mobilis.png",
   mindreel: "/mindreel/mindreel.png",
@@ -12,6 +13,15 @@ export const PROJECT_IMAGES: Record<
   string,
   { src: string; caption: Localized }[]
 > = {
+  "local-rag-assistant": [
+    {
+      src: "/local-rag-assistant/local-rag-assistant.png",
+      caption: {
+        en: "Pipeline diagram: ingest.py splits the documents into chunks, embeds them with nomic-embed-text and stores them in ChromaDB; ask.py embeds the question, retrieves the 8 closest chunks and either refuses (best distance above 0.35) or passes them to qwen2.5:7b, which answers only from them; eval.py runs a fixed list of test questions through the same search and model",
+        bg: "Диаграма на процеса: ingest.py разделя документите на chunks, превръща ги в embeddings с nomic-embed-text и ги записва в ChromaDB; ask.py превръща въпроса в embedding, намира 8-те най-близки chunks и или отказва да отговори (ако най-малкото разстояние е над 0.35), или ги подава на qwen2.5:7b, който отговаря само въз основа на тях; eval.py пуска фиксиран списък с тестови въпроси през същото търсене и същия модел"
+      }
+    }
+  ],
   taskboard: [
     {
       src: "/taskboard/taskboard.png",

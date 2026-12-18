@@ -63,7 +63,14 @@ export const skills: SkillCategory[] = [
   },
   {
     category: "AI",
-    items: ["OpenAI API", "Gemini API", "Vertex AI", "LangChain"]
+    items: [
+      "OpenAI API",
+      "Gemini API",
+      "Vertex AI",
+      "LangChain",
+      "Ollama",
+      "ChromaDB"
+    ]
   },
   {
     category: "Visualization, Desktop & Hardware",

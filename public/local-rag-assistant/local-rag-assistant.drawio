@@ -1,0 +1,100 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="rag-assistant" name="RAG Assistant – Pipeline">
+    <mxGraphModel dx="1400" dy="1160" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="1160" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="title" value="RAG Assistant – Pipeline" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#E07000;strokeColor=#CA6500;fontColor=#FFFFFF;fontStyle=1;fontSize=30;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="1400" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="docs" value="Documents in docs/" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFDE4;strokeColor=#000000;fontStyle=1;fontSize=22;" vertex="1" parent="1">
+          <mxGeometry x="230" y="110" width="300" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="question" value="User question" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFDE4;strokeColor=#000000;fontStyle=1;fontSize=22;" vertex="1" parent="1">
+          <mxGeometry x="870" y="110" width="300" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ingest" value="ingest.py · build the database" style="swimlane;whiteSpace=wrap;html=1;startSize=60;fillColor=#E07000;strokeColor=#CA6500;fontColor=#FFFFFF;fontStyle=1;fontSize=22;swimlaneFillColor=#FFDDBA;" vertex="1" parent="1">
+          <mxGeometry x="100" y="250" width="560" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="ingest-text" value="Reads every supported file (.txt, .md, .pdf, .docx and more), splits it into chunks of about 1000 characters, starting a new chunk at every heading, and turns each chunk into an embedding with nomic-embed-text" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=20;spacingLeft=6;spacingRight=6;" vertex="1" parent="ingest">
+          <mxGeometry x="0" y="60" width="560" height="160" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ask" value="ask.py · every question" style="swimlane;whiteSpace=wrap;html=1;startSize=60;fillColor=#E07000;strokeColor=#CA6500;fontColor=#FFFFFF;fontStyle=1;fontSize=22;swimlaneFillColor=#FFDDBA;" vertex="1" parent="1">
+          <mxGeometry x="740" y="250" width="560" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="ask-text" value="Turns the question into an embedding with the same model and retrieves the 8 closest chunks from ChromaDB, together with their distances" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=20;spacingLeft=6;spacingRight=6;" vertex="1" parent="ask">
+          <mxGeometry x="0" y="60" width="560" height="160" as="geometry" />
+        </mxCell>
+
+        <mxCell id="chroma" value="ChromaDB vector database" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#FFF2CC;strokeColor=#000000;fontStyle=1;fontSize=22;" vertex="1" parent="1">
+          <mxGeometry x="150" y="560" width="460" height="120" as="geometry" />
+        </mxCell>
+
+        <mxCell id="gate" value="Best distance&lt;br&gt;≤ 0.35?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#000000;fontStyle=1;fontSize=20;" vertex="1" parent="1">
+          <mxGeometry x="844" y="545" width="240" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="refuse" value="&quot;I don't know based on the provided documents.&quot;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFDE4;strokeColor=#000000;fontStyle=1;fontSize=18;" vertex="1" parent="1">
+          <mxGeometry x="1170" y="580" width="230" height="80" as="geometry" />
+        </mxCell>
+
+        <mxCell id="model" value="qwen2.5:7b · Ollama" style="swimlane;whiteSpace=wrap;html=1;startSize=60;fillColor=#E07000;strokeColor=#CA6500;fontColor=#FFFFFF;fontStyle=1;fontSize=22;swimlaneFillColor=#FFDDBA;" vertex="1" parent="1">
+          <mxGeometry x="704" y="790" width="520" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="model-text" value="Writes the answer using only the 8 chunks; if they don't contain it, it also replies that it doesn't know" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=20;spacingLeft=6;spacingRight=6;" vertex="1" parent="model">
+          <mxGeometry x="0" y="60" width="520" height="140" as="geometry" />
+        </mxCell>
+
+        <mxCell id="eval" value="eval.py · testing" style="swimlane;whiteSpace=wrap;html=1;startSize=60;fillColor=#E07000;strokeColor=#CA6500;fontColor=#FFFFFF;fontStyle=1;fontSize=22;swimlaneFillColor=#FFF2CC;" vertex="1" parent="1">
+          <mxGeometry x="100" y="790" width="460" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="eval-text" value="Runs a fixed list of test questions through the same search and model, and reports the rank of the correct chunk, whether each answer is correct, and the speed" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=20;spacingLeft=6;spacingRight=6;" vertex="1" parent="eval">
+          <mxGeometry x="0" y="60" width="460" height="140" as="geometry" />
+        </mxCell>
+
+        <mxCell id="answer" value="Answer" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFDE4;strokeColor=#000000;fontStyle=1;fontSize=22;" vertex="1" parent="1">
+          <mxGeometry x="814" y="1070" width="300" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e1" value="reads" style="endArrow=classic;html=1;rounded=0;fontSize=20;fontStyle=1;labelBackgroundColor=#FFFFFF;labelBorderColor=#000000;" edge="1" parent="1" source="docs" target="ingest">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" value="asks" style="endArrow=classic;html=1;rounded=0;fontSize=20;fontStyle=1;labelBackgroundColor=#FFFFFF;labelBorderColor=#000000;" edge="1" parent="1" source="question" target="ask">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" value="stores chunks + embeddings" style="endArrow=classic;html=1;rounded=0;fontSize=20;fontStyle=1;labelBackgroundColor=#FFFFFF;labelBorderColor=#000000;" edge="1" parent="1" source="ingest" target="chroma">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" value="8 closest chunks" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;html=1;rounded=0;fontSize=20;fontStyle=1;labelBackgroundColor=#FFFFFF;labelBorderColor=#000000;exitX=0.9;exitY=0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.107;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="chroma" target="ask">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="564" y="515" />
+              <mxPoint x="800" y="515" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5" value="" style="endArrow=classic;html=1;rounded=0;fontSize=20;fontStyle=1;exitX=0.4;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="ask" target="gate">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" value="no" style="endArrow=classic;html=1;rounded=0;fontSize=20;fontStyle=1;labelBackgroundColor=#FFFFFF;labelBorderColor=#000000;" edge="1" parent="1" source="gate" target="refuse">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" value="yes" style="endArrow=classic;html=1;rounded=0;fontSize=20;fontStyle=1;labelBackgroundColor=#FFFFFF;labelBorderColor=#000000;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="gate" target="model">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" value="" style="endArrow=classic;html=1;rounded=0;fontSize=20;fontStyle=1;" edge="1" parent="1" source="model" target="answer">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" value="same search" style="endArrow=classic;html=1;rounded=0;dashed=1;fontSize=20;fontStyle=1;labelBackgroundColor=#FFFFFF;labelBorderColor=#000000;exitX=0.609;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="eval" target="chroma">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" value="same model" style="endArrow=classic;html=1;rounded=0;dashed=1;fontSize=20;fontStyle=1;labelBackgroundColor=#FFFFFF;labelBorderColor=#000000;" edge="1" parent="1" source="eval" target="model">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

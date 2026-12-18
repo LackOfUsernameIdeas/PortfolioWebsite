@@ -27,7 +27,7 @@ export function ProjectsSection() {
           {t("projects.heading", language)}
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {projects.slice(0, 5).map((project) => (
+          {projects.slice(0, 6).map((project) => (
             <div
               key={project.id}
               onClick={() => setSelected(project)}
