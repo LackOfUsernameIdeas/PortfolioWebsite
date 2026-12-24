@@ -23,6 +23,47 @@ export interface Project {
 
 export const projects: Project[] = [
   {
+    id: "java-http-server",
+    title: "Java HTTP Server",
+    shortDescription: {
+      en: "HTTP server and router built from scratch in plain Java on raw TCP sockets, without any framework or library, to understand what web frameworks do under the hood",
+      bg: "HTTP сървър и router, изградени от нулата на чиста Java върху TCP сокети, без framework или библиотеки, с цел разбиране на това какво правят уеб framework-овете \"под капака\""
+    },
+    fullDescription: {
+      en: `A **small HTTP server and router** built as a **learning exercise** to understand how web frameworks work. When building an API with **Express** or **Spring Boot**, only the endpoints are written - the framework and the server under it read the bytes from the socket, put together requests that arrive in pieces, parse them, find the right function and build the response. In this project, those parts are written by hand, in **plain Java (21+)** with **raw TCP sockets** - no Spring, no HTTP library, no dependencies.
+
+**Core features:**
+- **Request parser:** \`Request.parse\` turns the raw bytes into a method, a path, headers and a body. Since one \`read\` from the socket is not always one request, the bytes are collected in a \`ByteArrayOutputStream\` until the headers end (the empty line \`\\r\\n\\r\\n\`) and as many body bytes as \`Content-Length\` says have arrived. The query string is ignored when finding a route (\`/hello?a=1\` becomes \`/hello\`)
+- **Router:** a \`HashMap\` where the key is \`method + " " + path\` (e.g. \`GET /hello\`) and the value is the function that answers it. The server answers \`404 Not Found\` when there is no such route, \`400 Bad Request\` when the request can't be parsed, and \`500 Internal Server Error\` when the function fails - and keeps running in all three cases
+- **Handwritten responses:** \`Response.toBytes\` writes the status line, \`Content-Type\`, \`Content-Length\`, an empty line and the body. \`Content-Length\` counts **bytes, not characters** - \`здравей\` is 7 characters, but 14 bytes
+- **Protection from bad clients:** a request can be up to **1 MB**, after which the connection is closed so the memory is not filled, and clients that are silent for **5 seconds** are disconnected, so they don't keep a thread busy
+
+**Development notes:**
+- **Three approaches to concurrency:** a **new thread for every client** (the clients don't wait for each other, but every thread needs a lot of memory), a **thread pool** of 50 threads (memory is safe, but in a test with **200 clients** calling the \`/slow\` endpoint, which waits for 5 seconds, they were handled in 4 groups of 50 and needed **20 seconds**) and **virtual threads**, which handled the same 200 clients in **only 5 seconds**, all of them at once. Virtual threads were kept, because a web server's threads mostly wait (for a client or a database), while for CPU-heavy work a normal thread pool would be the better choice
+- **A race condition broken on purpose:** a visit counter was hit with **10,000 requests**, up to 100 at the same time - the result should have been 10001, but it was 9991, without any error in the terminal. \`counter++\` looks like one step, but it is three (read, add 1, save), so two threads can read the same number and one visit is lost. It was fixed in two ways - with a \`synchronized\` method (a lock) and with \`AtomicInteger\`, which does the three steps as one operation of the processor. \`AtomicInteger\` was kept, because it is simpler for a single number and threads don't have to wait for a lock`,
+      bg: `**Малък HTTP сървър и router**, изградени като **упражнение с цел разбиране** на това как работят уеб framework-овете. При изграждането на API с **Express** или **Spring Boot** се пишат само endpoint-ите - framework-ът и сървърът под него четат байтовете от сокета, сглобяват заявките, които пристигат на части, parse-ват ги, намират правилната функция и изграждат отговора. В този проект тези части са написани ръчно, на **чиста Java (21+)** с **TCP сокети** - без Spring, без HTTP библиотека, без зависимости.
+
+**Основни функции:**
+- **Parser на заявките:** \`Request.parse\` превръща суровите байтове в метод, път, header-и и body. Тъй като едно \`read\` от сокета не винаги е една заявка, байтовете се събират в \`ByteArrayOutputStream\`, докато header-ите не приключат (празният ред \`\\r\\n\\r\\n\`) и не пристигнат толкова байта от body-то, колкото посочва \`Content-Length\`. Query string-ът се игнорира при намирането на route (\`/hello?a=1\` става \`/hello\`)
+- **Router:** \`HashMap\`, в който ключът е \`method + " " + path\` (напр. \`GET /hello\`), а стойността е функцията, която отговаря на заявката. Сървърът отговаря с \`404 Not Found\`, когато няма такъв route, с \`400 Bad Request\`, когато заявката не може да бъде parse-ната, и с \`500 Internal Server Error\`, когато функцията се провали - като и в трите случая продължава да работи
+- **Ръчно написани отговори:** \`Response.toBytes\` записва статус реда, \`Content-Type\`, \`Content-Length\`, празен ред и body-то. \`Content-Length\` брои **байтове, а не символи** - \`здравей\` е 7 символа, но 14 байта
+- **Защита от проблемни клиенти:** една заявка може да бъде до **1 MB**, след което връзката се затваря, за да не се запълни паметта, а клиентите, които не изпращат нищо в продължение на **5 секунди**, биват изключвани, за да не държат thread зает
+
+**Бележки от разработката:**
+- **Три подхода към concurrency-то:** **нов thread за всеки клиент** (клиентите не се чакат един друг, но всеки thread изисква много памет), **thread pool** от 50 thread-а (паметта е защитена, но при тест с **200 клиента**, извикващи endpoint-а \`/slow\`, който изчаква 5 секунди, те бяха обработени на 4 групи по 50 и бяха необходими **20 секунди**) и **виртуални thread-ове**, които обработиха същите 200 клиента за **само 5 секунди**, всичките едновременно. Избрани бяха виртуалните thread-ове, тъй като thread-овете на един уеб сървър през повечето време чакат (клиент или база данни), докато при натоварваща процесора работа по-добрият избор би бил обикновен thread pool
+- **Умишлено предизвикан race condition:** брояч на посещенията получи **10 000 заявки**, до 100 едновременно - резултатът трябваше да бъде 10001, но беше 9991, без никаква грешка в терминала. \`counter++\` изглежда като една стъпка, но е три (прочитане, добавяне на 1, записване), така че два thread-а могат да прочетат едно и също число и едно посещение се губи. Проблемът беше решен по два начина - със \`synchronized\` метод (lock) и с \`AtomicInteger\`, който изпълнява трите стъпки като една операция на процесора. Запазен беше \`AtomicInteger\`, тъй като е по-прост за едно число и thread-овете не трябва да чакат за lock`
+    },
+    technologies: [
+      "Java",
+      "TCP sockets (java.net)",
+      "Virtual threads",
+      "ExecutorService",
+      "AtomicInteger"
+    ],
+    githubUrl: "https://github.com/LackOfUsernameIdeas/java-http-server",
+    year: "2026"
+  },
+  {
     id: "local-rag-assistant",
     title: "RAG Assistant",
     shortDescription: {

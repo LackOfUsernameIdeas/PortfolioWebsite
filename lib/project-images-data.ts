@@ -1,6 +1,7 @@
 import type { Localized } from "./i18n/language-context";
 
 export const PROJECT_CARD_IMAGES: Record<string, string> = {
+  "java-http-server": "/java-http-server/java-http-server.png",
   "local-rag-assistant": "/local-rag-assistant/local-rag-assistant.png",
   taskboard: "/taskboard/taskboard.png",
   mobilis: "/mobilis/mobilis.png",
@@ -13,6 +14,15 @@ export const PROJECT_IMAGES: Record<
   string,
   { src: string; caption: Localized }[]
 > = {
+  "java-http-server": [
+    {
+      src: "/java-http-server/java-http-server.png",
+      caption: {
+        en: "Request lifecycle diagram: Main accepts every TCP connection and gives the client its own virtual thread; handleClient collects the bytes until Request.parse has the full request (otherwise it reads the next piece); the Router finds the function by method and path, and Response.toBytes writes the answer - 200/201 from the endpoint, or 400, 404 or 500 when the request can't be parsed, there is no route or the function fails",
+        bg: "Диаграма на обработката на заявка: Main приема всяка TCP връзка и дава на клиента собствен виртуален thread; handleClient събира байтовете, докато Request.parse не получи цялата заявка (в противен случай чете следващата част); router-ът намира функцията по метод и път, а Response.toBytes записва отговора - 200/201 от endpoint-а или 400, 404 или 500, когато заявката не може да бъде parse-ната, няма такъв route или функцията се провали"
+      }
+    }
+  ],
   "local-rag-assistant": [
     {
       src: "/local-rag-assistant/local-rag-assistant.png",
